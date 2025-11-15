@@ -6,28 +6,51 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:21:04 by ameine            #+#    #+#             */
-/*   Updated: 2025/11/14 14:27:56 by ameine           ###   ########.fr       */
+/*   Updated: 2025/11/15 18:28:03 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-void	ft_strlcpy(char *dest, char *src, size_t len)
+void	ft_strlcpy(char *dest, char const *src, size_t len)
 {
 	size_t	i;
 
 	i = 0;
-	while (i < len && i++)
-		dest[i] = src[i];
-}
-char	*ft_append_next_buffer(char *BUFF, int fd, char *tmp)
-{
-	while (1)
+	while (i < len)
 	{
-		read(fd, BUFF, BUFFER_SIZE);
-		if (ft_strncmp(BUFF, '\n'))
-			return (ft_strjoin(tmp, BUFF));
+		dest[i] = src[i];
+		i++;
 	}
+	dest[i] = '\0';
+}
+
+char	*ft_strdup(char *str)
+{
+	size_t	len;
+	char	*duplicate;
+
+	if (!str)
+		return (NULL);
+	len = ft_strlen_plus(str, 0);
+	duplicate = malloc(len + 1);
+	return (ft_strlcpy(duplicate, str, len + 1), duplicate);
+}
+
+char	*ft_append_next_buffer(char *rest, int fd, char *tmp)
+{
+	while (!ft_strncmp(tmp, '\n'))
+	{
+		read(fd, rest, BUFFER_SIZE);
+		tmp = ft_strjoin(tmp, rest);
+		if (ft_strncmp(rest, '\n'))
+		{
+			rest = ft_strtrim_line(rest, '\n', 'F');
+			return (tmp);
+		}
+		tmp = ft_strjoin(tmp, rest);
+	}
+	return (tmp);
 }
 
 char	*get_next_line(int fd)
@@ -35,34 +58,42 @@ char	*get_next_line(int fd)
 	static char	*rest;
 	char		*line;
 	char		*tmp;
-	static char	*BUFF;
 
-	rest = "";
-	tmp = malloc(ft_strlen_plus(rest, 0) + 1);
+	rest = ft_strdup("");
+	tmp = malloc(ft_strlen_plus(rest, 0));
 	ft_strlcpy(tmp, rest, ft_strlen_plus(rest, 0));
-	tmp = ft_append_next_buffer(BUFF, fd, tmp);
-	line = ft_strtrim_line(tmp, '\n');
+	tmp = ft_append_next_buffer(rest, fd, tmp);
+	line = ft_strtrim_line(tmp, '\n', 'B');
 	return (line);
 }
 
+#include <stdio.h>
 
+int	main(void)
+{
 
+	// char *s = "hello word front\nhello world back";
+	// if(ft_strncmp(s, '\n'))
+	// 	printf("new line found, \nfront of the line is: %s\n back of the line is: %s\n", ft_strtrim_line(s, '\n', 'F'), ft_strtrim_line(s, '\n', 'B'));
+	// else
+	// printf("no new line found");
+	int	fd;
+	int i;
+	i = 0;
+	fd = open("example.txt", O_RDONLY);
+	while(i < 3)
+	{
+		printf("%s\n", get_next_line(fd));
+		i++;
+	}
+}
 
+// // // interesting points:
+/*
 
+1. rest = ""; VS rest = strdup("");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+*/
 
 // 1. get one BUFF size from read()
 // 2. check for \n

@@ -6,7 +6,7 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:21:04 by ameine            #+#    #+#             */
-/*   Updated: 2025/11/15 18:28:03 by ameine           ###   ########.fr       */
+/*   Updated: 2025/11/17 17:12:58 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,11 @@ void	ft_strlcpy(char *dest, char const *src, size_t len)
 	size_t	i;
 
 	i = 0;
+	if(!src || !len)
+	{
+		*dest = '\0';
+		return;
+	}
 	while (i < len)
 	{
 		dest[i] = src[i];
@@ -34,59 +39,104 @@ char	*ft_strdup(char *str)
 		return (NULL);
 	len = ft_strlen_plus(str, 0);
 	duplicate = malloc(len + 1);
+	if(!duplicate)
+		return NULL;
 	return (ft_strlcpy(duplicate, str, len + 1), duplicate);
 }
 
-char	*ft_append_next_buffer(char *rest, int fd, char *tmp)
+char	*ft_append_buffer(char *rest, int fd, char *expand_BUFF)
 {
-	while (!ft_strncmp(tmp, '\n'))
+	ssize_t rv;
+	char 	*tmp;
+
+	rv = 1;
+	while (!ft_strchr(expand_BUFF, '\n') && rv > 0 && fd >= 0)
 	{
-		read(fd, rest, BUFFER_SIZE);
-		tmp = ft_strjoin(tmp, rest);
-		if (ft_strncmp(rest, '\n'))
-		{
-			rest = ft_strtrim_line(rest, '\n', 'F');
-			return (tmp);
-		}
-		tmp = ft_strjoin(tmp, rest);
+		tmp = malloc(BUFFER_SIZE + 1);
+		if(!tmp)
+			return (ft_fail(expand_BUFF, rest));
+		rv = read(fd, tmp, BUFFER_SIZE);
+		if(rv < 0)
+			return NULL;
+		tmp[rv] = '\0';
+		expand_BUFF = ft_strjoin(expand_BUFF, tmp);
+		free(tmp);
 	}
-	return (tmp);
+	return (expand_BUFF);
 }
 
+void *ft_fail(char *expand_BUFF, char *rest)
+{
+	free(expand_BUFF);
+	free(rest);
+	return (NULL);
+}
 char	*get_next_line(int fd)
 {
-	static char	*rest;
-	char		*line;
-	char		*tmp;
+	static char		*rest;
+	char			*line;
+	char			*expand_BUFF;
 
-	rest = ft_strdup("");
-	tmp = malloc(ft_strlen_plus(rest, 0));
-	ft_strlcpy(tmp, rest, ft_strlen_plus(rest, 0));
-	tmp = ft_append_next_buffer(rest, fd, tmp);
-	line = ft_strtrim_line(tmp, '\n', 'B');
+	if(fd < 0)
+		return NULL;
+	if(rest)
+	{
+		expand_BUFF = ft_strdup(rest);
+		if(!expand_BUFF)
+			return NULL;
+	}
+	else
+	{
+		expand_BUFF = ft_strdup("");
+		if(!expand_BUFF)
+			return NULL;
+	}
+	expand_BUFF = ft_append_buffer(rest, fd, expand_BUFF);
+	if(!expand_BUFF)
+		return(free(rest), NULL);
+	line = ft_strtrim_line(expand_BUFF, '\n', 'F');
+	if(!line)
+		return (ft_fail(expand_BUFF, rest));
+	rest = ft_strtrim_line(expand_BUFF, '\n', 'B');
+	if(!rest || !*rest)
+		return (ft_fail(expand_BUFF, rest));
+	free(expand_BUFF);
 	return (line);
 }
 
-#include <stdio.h>
+// #include <stdio.h>
 
-int	main(void)
-{
+// int	main(void)
+// {
 
-	// char *s = "hello word front\nhello world back";
-	// if(ft_strncmp(s, '\n'))
-	// 	printf("new line found, \nfront of the line is: %s\n back of the line is: %s\n", ft_strtrim_line(s, '\n', 'F'), ft_strtrim_line(s, '\n', 'B'));
-	// else
-	// printf("no new line found");
-	int	fd;
-	int i;
-	i = 0;
-	fd = open("example.txt", O_RDONLY);
-	while(i < 3)
-	{
-		printf("%s\n", get_next_line(fd));
-		i++;
-	}
-}
+// 	int	fd;
+// 	int i;
+// 	i = 0;
+// 	fd = open("get_next_line.c", O_RDONLY);
+// 	while(i < 90)
+// 	{
+// 		printf("%s", get_next_line(fd));
+// 		i++;
+// 	}
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // // // interesting points:
 /*
@@ -114,12 +164,12 @@ int	main(void)
 // how to realloc
 
 /*
-tmp1 = malloc(BUFFER_SZIE);
+BUFF1 = malloc(BUFFER_SZIE);
 if it does not find the /n
 free(the thing)
-tmp2 = malloc(ft_strlen(tmp1) + BUFFER_SZIE);
-strlcp(tmp2, tmp1, ft_strlen(tmp1));
-read(fd, tmp2 + ft_strlen(tmp1), BUFFER_SIZE);
+BUFF2 = malloc(ft_strlen(BUFF1) + BUFFER_SZIE);
+strlcp(BUFF2, BUFF1, ft_strlen(BUFF1));
+read(fd, BUFF2 + ft_strlen(BUFF1), BUFFER_SIZE);
 
 
 1. read one buff size
@@ -147,7 +197,7 @@ void	get_rest(char *rest, char *BUFF)
 }
 char	*get_next_line(int fd)
 {
-	char	*tmp;
+	char	*BUFF;
 	char	*rest;
 	char	line;
 	char	BUFF;

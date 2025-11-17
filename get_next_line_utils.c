@@ -6,7 +6,7 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:37:15 by ameine            #+#    #+#             */
-/*   Updated: 2025/11/15 17:34:03 by ameine           ###   ########.fr       */
+/*   Updated: 2025/11/17 17:01:54 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,7 @@ char	*ft_strtrim_line(char *s, char c, const char dir)
 	rest_len = 0;
 	if (dir == 'F')
 	{
-		len = ft_strlen_plus(s, c);
+		len = ft_strlen_plus(s, c) + 1;
 		trimmed = malloc(len + 1);
 		if (!trimmed)
 			return (NULL);
@@ -44,6 +44,8 @@ char	*ft_strtrim_line(char *s, char c, const char dir)
 		len = ft_strlen_plus(s, '\n');
 		rest_len = ft_strlen_plus(s + len + 1, 0);
 		trimmed = malloc(rest_len + 1);
+		if(!trimmed)
+			return NULL;
 		ft_strlcpy(trimmed, s + len + 1, rest_len);
 		return (trimmed);
 	}
@@ -55,24 +57,37 @@ char	*ft_strjoin(char *s1, char *s2)
 	size_t	len;
 	size_t s1_len;
 	size_t s2_len;
+	size_t		i;
 
+	i = 0;
 	s1_len = ft_strlen_plus(s1, 0);
 	s2_len = ft_strlen_plus(s2, 0);
 	len = s1_len + s2_len;
 	joined = malloc(len + 1);
 	if (!joined)
 		return (NULL);
-	ft_strlcpy(joined, s1, s1_len);
-	ft_strlcpy(joined + s1_len, s2, s2_len);
+	while (i < s1_len)
+	{
+		joined[i] = s1[i];
+		i++;
+	}
+	free(s1);
+	while(i < len)
+	{
+		joined[i] = s2[i -s1_len];
+		i++;
+	}
 	joined[len] = '\0';
 	return (joined);
 }
 
-int	ft_strncmp(char *str, char c)
+int	ft_strchr(char *str, char c)
 {
 	int	i;
 
 	i = 0;
+	if(!str)
+		return 0;
 	while (str[i])
 	{
 		if (str[i] == c)

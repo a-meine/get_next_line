@@ -6,211 +6,146 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:21:04 by ameine            #+#    #+#             */
-/*   Updated: 2025/11/17 17:12:58 by ameine           ###   ########.fr       */
+/*   Updated: 2025/11/27 20:11:00 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-void	ft_strlcpy(char *dest, char const *src, size_t len)
+
+char	*ft_split(char *line, char *rest)
 {
-	size_t	i;
+	size_t l_len;
+	char	*split;
 
-	i = 0;
-	if(!src || !len)
+	l_len = ft_strlen_plus(line, '\n');
+	split = malloc(l_len + 2);
+	if(!split)
 	{
-		*dest = '\0';
-		return;
-	}
-	while (i < len)
-	{
-		dest[i] = src[i];
-		i++;
-	}
-	dest[i] = '\0';
-}
-
-char	*ft_strdup(char *str)
-{
-	size_t	len;
-	char	*duplicate;
-
-	if (!str)
-		return (NULL);
-	len = ft_strlen_plus(str, 0);
-	duplicate = malloc(len + 1);
-	if(!duplicate)
+		free(line);
 		return NULL;
-	return (ft_strlcpy(duplicate, str, len + 1), duplicate);
-}
-
-char	*ft_append_buffer(char *rest, int fd, char *expand_BUFF)
-{
-	ssize_t rv;
-	char 	*tmp;
-
-	rv = 1;
-	while (!ft_strchr(expand_BUFF, '\n') && rv > 0 && fd >= 0)
-	{
-		tmp = malloc(BUFFER_SIZE + 1);
-		if(!tmp)
-			return (ft_fail(expand_BUFF, rest));
-		rv = read(fd, tmp, BUFFER_SIZE);
-		if(rv < 0)
-			return NULL;
-		tmp[rv] = '\0';
-		expand_BUFF = ft_strjoin(expand_BUFF, tmp);
-		free(tmp);
 	}
-	return (expand_BUFF);
-}
-
-void *ft_fail(char *expand_BUFF, char *rest)
-{
-	free(expand_BUFF);
-	free(rest);
-	return (NULL);
-}
-char	*get_next_line(int fd)
-{
-	static char		*rest;
-	char			*line;
-	char			*expand_BUFF;
-
-	if(fd < 0)
-		return NULL;
-	if(rest)
+	ft_strlcpy(split, line, l_len + 2);
+	if(l_len && *line && line[l_len + 1])
 	{
-		expand_BUFF = ft_strdup(rest);
-		if(!expand_BUFF)
-			return NULL;
+		ft_strlcpy(rest, line + l_len + 1, BUFFER_SIZE + 1);
 	}
 	else
 	{
-		expand_BUFF = ft_strdup("");
-		if(!expand_BUFF)
+		*rest = '\0';
+	}
+	free(line);
+	return split;
+}
+
+char	*ft_strjoin(char *line, char *tmp)
+{
+	char	*joined;
+	size_t	len;
+	size_t	s1_len;
+	size_t	s2_len;
+
+	s1_len = ft_strlen_plus(line, 0);
+	s2_len = ft_strlen_plus(tmp, 0);
+	len = s1_len + s2_len;
+	joined = malloc(len + 1);
+	if (!joined)
+	{
+		free(line);
+		return NULL;
+	}
+	ft_strlcpy(joined, line, s1_len + 1);
+	ft_strlcpy(joined + s1_len, tmp,s2_len + 1);
+	if(s1_len > 0)
+		free(line);
+	return (joined);
+}
+
+char	*ft_append_buffer(char *rest, int fd)
+{
+	ssize_t	rv;
+	char	*line = NULL;
+	char	*tmp = NULL;
+
+
+	rv = 1;
+	if(*rest)
+	{
+		line = ft_strdup(rest);
+		if(!line)
 			return NULL;
 	}
-	expand_BUFF = ft_append_buffer(rest, fd, expand_BUFF);
-	if(!expand_BUFF)
-		return(free(rest), NULL);
-	line = ft_strtrim_line(expand_BUFF, '\n', 'F');
-	if(!line)
-		return (ft_fail(expand_BUFF, rest));
-	rest = ft_strtrim_line(expand_BUFF, '\n', 'B');
-	if(!rest || !*rest)
-		return (ft_fail(expand_BUFF, rest));
-	free(expand_BUFF);
+
+	while (!ft_strchr(line, '\n') && rv)
+	{
+		tmp = malloc(BUFFER_SIZE + 1);
+		rv = read(fd, tmp, BUFFER_SIZE);
+		if (rv < 0)
+		{
+			free(tmp);
+			return(ft_strdup(""));
+		}
+		if (rv == 0)
+		{
+			free(tmp);
+			break ;
+		}
+		tmp[rv] = '\0';
+		line = ft_strjoin(line, tmp);
+
+		free(tmp);
+		if(!line)
+			return (NULL);
+	}
+	line = ft_split(line, rest);
+	return (line);
+}
+
+char	*get_next_line(int fd)
+{
+	static	char	rest[BUFFER_SIZE + 1];
+	char			*line;
+
+	if (fd < 0 || fd > 1024 || BUFFER_SIZE <= 0)
+		return (NULL);
+	line = ft_append_buffer(rest, fd);
+	if(!line || !*line)
+		return NULL;
 	return (line);
 }
 
 // #include <stdio.h>
-
-// int	main(void)
+// #include <fcntl.h>
+// int     main(int argc, char **argv)
 // {
+//         int             fd;
+//         char    *line = "hkhjkhkh";
+//         int             line_count;
 
-// 	int	fd;
-// 	int i;
-// 	i = 0;
-// 	fd = open("get_next_line.c", O_RDONLY);
-// 	while(i < 90)
-// 	{
-// 		printf("%s", get_next_line(fd));
-// 		i++;
-// 	}
+//         if (BUFFER_SIZE <= 0)
+//                 return (0);
+//         fd = 0;
+//         if (argc > 1)
+//                 fd = open(argv[1], O_RDONLY);
+//         if (fd < 0)
+//                 return (1);
+//         line_count = 0;
+//         while (!line)
+//         {
+//                 line = get_next_line(fd);
+//                 if (line)
+//                 	write(1, line, ft_strlen_plus(line, 0));
+//                 free(line);
+//                 line_count++;
+//                 // if (line_count == 10)
+//                 //      break;
+//         }
+//         // if (argc > 1 && fd > 2)
+//         // {
+//         //         while ((line = get_next_line(fd)) != NULL)
+//         //                 free(line);
+//         // }
+//         // if (fd > 2)
+//         close(fd);
+//         return (0);
 // }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// // // interesting points:
-/*
-
-1. rest = ""; VS rest = strdup("");
-
-*/
-
-// 1. get one BUFF size from read()
-// 2. check for \n
-// 2.1. if you find if retun the new BUFF string until \n
-// 2.2 if you do not find id:
-// malloc a varible wityh same size and copy it
-// reread one BUFF size from BUFF to read
-// check for \n
-// and copy the value to
-
-// 1. malloc a huge buffer: BUFF = malloc(huge_number);
-// copy the size of read to it
-// if \n: get index of it and copy up to it and return: strlcpy("tetrun, BUFF,
-// index_of_newline")
-// what to do in the next line:
-// read agin one BUFF size
-
-// how to realloc
-
-/*
-BUFF1 = malloc(BUFFER_SZIE);
-if it does not find the /n
-free(the thing)
-BUFF2 = malloc(ft_strlen(BUFF1) + BUFFER_SZIE);
-strlcp(BUFF2, BUFF1, ft_strlen(BUFF1));
-read(fd, BUFF2 + ft_strlen(BUFF1), BUFFER_SIZE);
-
-
-1. read one buff size
-2. strrchr (buff, '\n')
-	2.1 if you find it copy the buff to a new one up to the
-		/n  --> store the rest --> retur the string
-	2.2 else copy the hwole buff to a temp buff aof size BUFFER_SIZE
-		+ length of tmep (relalloc) repeat the process
-
-
-*/
-
-/*
-
-void	get_rest(char *rest, char *BUFF)
-{
-	size_t	len;
-	char	*nl_adderess;
-
-	len = ft_strlen(BUFF);
-	nl_adderess = strchr(BUFF, '\n');
-	len = ft_strlen(nl_adderess);
-	rest = malloc(len);
-	ft_strcpy(rest, nl_adderess);
-}
-char	*get_next_line(int fd)
-{
-	char	*BUFF;
-	char	*rest;
-	char	line;
-	char	BUFF;
-
-	while (1)
-	{
-		BUFF = malloc(BUFFER_SIZE);
-		read(fd, BUFF, BUFFER_SIZE);
-		if (strchr(BUFF, '\n'))
-		{
-			get_rest(rest, BUFF);
-			break ;
-		}
-	}
-}
-	*/

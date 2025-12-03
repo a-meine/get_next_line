@@ -6,12 +6,11 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:21:04 by ameine            #+#    #+#             */
-/*   Updated: 2025/11/27 20:26:59 by ameine           ###   ########.fr       */
+/*   Updated: 2025/12/03 13:55:37 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
-
 
 char	*ft_split(char *line, char *rest)
 {
@@ -26,7 +25,7 @@ char	*ft_split(char *line, char *rest)
 		return NULL;
 	}
 	ft_strlcpy(split, line, l_len + 2);
-	if(l_len && *line && line[l_len + 1])
+	if((l_len && *line && line[l_len + 1]) || line[l_len] == '\n')
 	{
 		ft_strlcpy(rest, line + l_len + 1, BUFFER_SIZE + 1);
 	}
@@ -67,12 +66,9 @@ char	*ft_append_buffer(char *rest, int fd)
 	char	*line = NULL;
 	char	*tmp = NULL;
 
-
 	rv = 1;
 	if(*rest)
 		line = ft_strdup(rest);
-
-
 	while (!ft_strchr(line, '\n') && rv)
 	{
 		tmp = malloc(BUFFER_SIZE + 1);
@@ -90,15 +86,17 @@ char	*ft_append_buffer(char *rest, int fd)
 		}
 		tmp[rv] = '\0';
 		line = ft_strjoin(line, tmp);
-
 		free(tmp);
 		if(!line)
 			return (NULL);
 	}
-	if(*line)
-		line = ft_split(line, rest);
-	else
-		return NULL;
+	if(rv)
+	{
+		if(*line)
+			line = ft_split(line, rest);
+		else
+			return NULL;
+	}
 	return (line);
 }
 

@@ -6,7 +6,7 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:21:04 by ameine            #+#    #+#             */
-/*   Updated: 2025/11/27 20:11:00 by ameine           ###   ########.fr       */
+/*   Updated: 2025/11/27 20:26:59 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,11 +70,8 @@ char	*ft_append_buffer(char *rest, int fd)
 
 	rv = 1;
 	if(*rest)
-	{
 		line = ft_strdup(rest);
-		if(!line)
-			return NULL;
-	}
+
 
 	while (!ft_strchr(line, '\n') && rv)
 	{
@@ -83,7 +80,8 @@ char	*ft_append_buffer(char *rest, int fd)
 		if (rv < 0)
 		{
 			free(tmp);
-			return(ft_strdup(""));
+			// return(ft_strdup(""));
+			return(NULL);
 		}
 		if (rv == 0)
 		{
@@ -97,7 +95,10 @@ char	*ft_append_buffer(char *rest, int fd)
 		if(!line)
 			return (NULL);
 	}
-	line = ft_split(line, rest);
+	if(*line)
+		line = ft_split(line, rest);
+	else
+		return NULL;
 	return (line);
 }
 

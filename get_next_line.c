@@ -6,7 +6,7 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:21:04 by ameine            #+#    #+#             */
-/*   Updated: 2025/12/05 14:35:52 by ameine           ###   ########.fr       */
+/*   Updated: 2025/12/05 16:16:53 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,23 +16,18 @@ char	*ft_split(char *line, char *rest)
 {
 	size_t	l_len;
 	char	*split;
+	size_t	t_len;
 
+	t_len = ft_strlen_plus(line, 0);
 	l_len = ft_strlen_plus(line, '\n');
-	split = malloc(l_len + 2);
+	split = malloc(l_len + 1 + 1);
 	if (!split)
-	{
-		free(line);
-		return (NULL);
-	}
+		return (free(line), NULL);
 	ft_strlcpy(split, line, l_len + 2);
-	if ((l_len && *line && line[l_len + 1]) || line[l_len] == '\n')
-	{
-		ft_strlcpy(rest, line + l_len + 1, BUFFER_SIZE + 1);
-	}
+	if (t_len > l_len + 1)
+		ft_strlcpy(rest, line + l_len + 1, t_len - l_len);
 	else
-	{
 		*rest = '\0';
-	}
 	free(line);
 	return (split);
 }
@@ -49,7 +44,10 @@ char	*ft_strjoin(char *line, char *rest)
 	len = s1_len + s2_len;
 	joined = malloc(len + 1);
 	if (!joined)
+	{
+		*rest = '\0';
 		return (NULL);
+	}
 	ft_strlcpy(joined, line, s1_len + 1);
 	ft_strlcpy(joined + s1_len, rest, s2_len + 1);
 	return (joined);
@@ -65,9 +63,15 @@ char	*ft_append_buffer(char *rest, int fd, char *line)
 	{
 		rv = read(fd, rest, BUFFER_SIZE);
 		if (rv < 0)
+		{
+			*rest = '\0';
 			return (free(line), NULL);
+		}
 		if (rv == 0)
+		{
+			*rest = '\0';
 			break ;
+		}
 		rest[rv] = '\0';
 		tmp = ft_strjoin(line, rest);
 		if (!tmp)
@@ -87,11 +91,21 @@ char	*get_next_line(int fd)
 		return (NULL);
 	line = ft_strdup(rest);
 	if (!line)
+	{
 		return (NULL);
+	}
 	line = ft_append_buffer(rest, fd, line);
 	if (!line || !*line)
+	{
+		*rest = '\0';
 		return (free(line), NULL);
+	}
 	line = ft_split(line, rest);
+	if (!line || !*line)
+	{
+		*rest = '\0';
+		return (free(line), NULL);
+	}
 	return (line);
 }
 

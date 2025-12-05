@@ -6,7 +6,7 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:37:15 by ameine            #+#    #+#             */
-/*   Updated: 2025/12/05 14:37:52 by ameine           ###   ########.fr       */
+/*   Updated: 2025/12/05 16:15:04 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,6 @@ void	ft_strlcpy(char *dest, char const *src, size_t len)
 	i = 0;
 	if (!src || !len)
 	{
-		*dest = '\0';
 		return ;
 	}
 	while (i < (len - 1) && src[i])
@@ -27,8 +26,11 @@ void	ft_strlcpy(char *dest, char const *src, size_t len)
 		dest[i] = src[i];
 		i++;
 	}
-	dest[i] = '\0';
+	if (len)
+		dest[i] = '\0';
 }
+
+// *dest = '\0';
 
 char	*ft_strdup(char *str)
 {

@@ -6,7 +6,7 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:21:04 by ameine            #+#    #+#             */
-/*   Updated: 2025/12/03 13:55:37 by ameine           ###   ########.fr       */
+/*   Updated: 2025/12/05 14:35:52 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,18 +14,18 @@
 
 char	*ft_split(char *line, char *rest)
 {
-	size_t l_len;
+	size_t	l_len;
 	char	*split;
 
 	l_len = ft_strlen_plus(line, '\n');
 	split = malloc(l_len + 2);
-	if(!split)
+	if (!split)
 	{
 		free(line);
-		return NULL;
+		return (NULL);
 	}
 	ft_strlcpy(split, line, l_len + 2);
-	if((l_len && *line && line[l_len + 1]) || line[l_len] == '\n')
+	if ((l_len && *line && line[l_len + 1]) || line[l_len] == '\n')
 	{
 		ft_strlcpy(rest, line + l_len + 1, BUFFER_SIZE + 1);
 	}
@@ -34,10 +34,10 @@ char	*ft_split(char *line, char *rest)
 		*rest = '\0';
 	}
 	free(line);
-	return split;
+	return (split);
 }
 
-char	*ft_strjoin(char *line, char *tmp)
+char	*ft_strjoin(char *line, char *rest)
 {
 	char	*joined;
 	size_t	len;
@@ -45,71 +45,53 @@ char	*ft_strjoin(char *line, char *tmp)
 	size_t	s2_len;
 
 	s1_len = ft_strlen_plus(line, 0);
-	s2_len = ft_strlen_plus(tmp, 0);
+	s2_len = ft_strlen_plus(rest, 0);
 	len = s1_len + s2_len;
 	joined = malloc(len + 1);
 	if (!joined)
-	{
-		free(line);
-		return NULL;
-	}
+		return (NULL);
 	ft_strlcpy(joined, line, s1_len + 1);
-	ft_strlcpy(joined + s1_len, tmp,s2_len + 1);
-	if(s1_len > 0)
-		free(line);
+	ft_strlcpy(joined + s1_len, rest, s2_len + 1);
 	return (joined);
 }
 
-char	*ft_append_buffer(char *rest, int fd)
+char	*ft_append_buffer(char *rest, int fd, char *line)
 {
 	ssize_t	rv;
-	char	*line = NULL;
-	char	*tmp = NULL;
+	char	*tmp;
 
 	rv = 1;
-	if(*rest)
-		line = ft_strdup(rest);
 	while (!ft_strchr(line, '\n') && rv)
 	{
-		tmp = malloc(BUFFER_SIZE + 1);
-		rv = read(fd, tmp, BUFFER_SIZE);
+		rv = read(fd, rest, BUFFER_SIZE);
 		if (rv < 0)
-		{
-			free(tmp);
-			// return(ft_strdup(""));
-			return(NULL);
-		}
+			return (free(line), NULL);
 		if (rv == 0)
-		{
-			free(tmp);
 			break ;
-		}
-		tmp[rv] = '\0';
-		line = ft_strjoin(line, tmp);
-		free(tmp);
-		if(!line)
-			return (NULL);
-	}
-	if(rv)
-	{
-		if(*line)
-			line = ft_split(line, rest);
-		else
-			return NULL;
+		rest[rv] = '\0';
+		tmp = ft_strjoin(line, rest);
+		if (!tmp)
+			return (free(line), NULL);
+		free(line);
+		line = tmp;
 	}
 	return (line);
 }
 
 char	*get_next_line(int fd)
 {
-	static	char	rest[BUFFER_SIZE + 1];
-	char			*line;
+	static char	rest[BUFFER_SIZE + 1];
+	char		*line;
 
 	if (fd < 0 || fd > 1024 || BUFFER_SIZE <= 0)
 		return (NULL);
-	line = ft_append_buffer(rest, fd);
-	if(!line || !*line)
-		return NULL;
+	line = ft_strdup(rest);
+	if (!line)
+		return (NULL);
+	line = ft_append_buffer(rest, fd, line);
+	if (!line || !*line)
+		return (free(line), NULL);
+	line = ft_split(line, rest);
 	return (line);
 }
 
@@ -118,7 +100,7 @@ char	*get_next_line(int fd)
 // int     main(int argc, char **argv)
 // {
 //         int             fd;
-//         char    *line = "hkhjkhkh";
+//         char    *line = "";
 //         int             line_count;
 
 //         if (BUFFER_SIZE <= 0)

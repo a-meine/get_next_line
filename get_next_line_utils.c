@@ -6,7 +6,7 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:37:15 by ameine            #+#    #+#             */
-/*   Updated: 2025/11/27 20:19:06 by ameine           ###   ########.fr       */
+/*   Updated: 2025/12/05 14:37:52 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,18 +30,18 @@ void	ft_strlcpy(char *dest, char const *src, size_t len)
 	dest[i] = '\0';
 }
 
-char *ft_strdup(char *str)
+char	*ft_strdup(char *str)
 {
-     size_t  len;
-     char    *duplicate;
+	size_t	len;
+	char	*duplicate;
 
-     if (!str)
-             return (NULL);
-     len = ft_strlen_plus(str, 0);
-     duplicate = malloc(len + 1);
-     if (!duplicate)
+	if (!str)
 		return (NULL);
-     return (ft_strlcpy(duplicate, str, len + 1), duplicate);
+	len = ft_strlen_plus(str, 0);
+	duplicate = malloc(len + 1);
+	if (!duplicate)
+		return (NULL);
+	return (ft_strlcpy(duplicate, str, len + 1), duplicate);
 }
 
 size_t	ft_strlen_plus(char *s, char c)
@@ -56,17 +56,17 @@ size_t	ft_strlen_plus(char *s, char c)
 	return (i);
 }
 
-int		ft_strchr(char *str, char c)
+int	ft_strchr(char *str, char c)
 {
 	int	i;
 
 	i = 0;
 	if (!str)
-	return (0);
+		return (0);
 	while (str[i])
 	{
 		if (str[i] == c)
-		return (1);
+			return (1);
 		i++;
 	}
 	return (0);

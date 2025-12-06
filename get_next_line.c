@@ -6,7 +6,7 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:21:04 by ameine            #+#    #+#             */
-/*   Updated: 2025/12/05 17:59:13 by ameine           ###   ########.fr       */
+/*   Updated: 2025/12/06 19:47:45 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,15 +17,23 @@ char	*ft_split(char *line, char *rest)
 	size_t	l_len;
 	char	*split;
 	size_t	t_len;
+	size_t	i;
+	size_t	j;
 
-	t_len = ft_strlen_plus(line, 0);
-	l_len = ft_strlen_plus(line, '\n');
+	j = 0;
+	i = 0;
+	t_len = 0;
+	l_len = ft_len_2_delim(line, '\n');
 	split = malloc(l_len + 1 + 1);
 	if (!split)
 		return (free(line), NULL);
-	ft_strlcpy(split, line, l_len + 2);
+	while (i <= l_len)
+		split[i++] = line[t_len++];
+	split[i] = '\0';
+	t_len = ft_len_2_delim(line, 0);
 	if (t_len > l_len + 1)
-		ft_strlcpy(rest, line + l_len + 1, t_len - l_len);
+		while (i <= t_len)
+			rest[j++] = line[i++];
 	else
 		*rest = '\0';
 	free(line);
@@ -37,19 +45,24 @@ char	*ft_strjoin(char *line, char *rest)
 	char	*joined;
 	size_t	len;
 	size_t	s1_len;
-	size_t	s2_len;
+	size_t	i;
+	size_t	j;
 
-	s1_len = ft_strlen_plus(line, 0);
-	s2_len = ft_strlen_plus(rest, 0);
-	len = s1_len + s2_len;
+	i = 0;
+	j = 0;
+	s1_len = ft_len_2_delim(line, 0);
+	len = s1_len + ft_len_2_delim(rest, 0);
 	joined = malloc(len + 1);
 	if (!joined)
 	{
 		*rest = '\0';
 		return (NULL);
 	}
-	ft_strlcpy(joined, line, s1_len + 1);
-	ft_strlcpy(joined + s1_len, rest, s2_len + 1);
+	while (i < s1_len)
+		joined[i++] = line[j++];
+	j = 0;
+	while (i <= len)
+		joined[i++] = rest[j++];
 	return (joined);
 }
 
@@ -59,7 +72,7 @@ char	*ft_append_buffer(char *rest, int fd, char *line)
 	char	*tmp;
 
 	rv = 1;
-	while (!ft_strchr(line, '\n') && rv)
+	while (!ft_strchr(rest, '\n') && rv)
 	{
 		rv = read(fd, rest, BUFFER_SIZE);
 		if (rv < 0)
@@ -129,7 +142,7 @@ char	*get_next_line(int fd)
 //         {
 //                 line = get_next_line(fd);
 //                 if (line)
-//                 	write(1, line, ft_strlen_plus(line, 0));
+//                 	write(1, line, ft_len_2_delim(line, 0));
 //                 free(line);
 //                 line_count++;
 //                 // if (line_count == 10)

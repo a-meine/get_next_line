@@ -6,13 +6,39 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:21:04 by ameine            #+#    #+#             */
-/*   Updated: 2025/12/06 19:47:45 by ameine           ###   ########.fr       */
+/*   Updated: 2025/12/07 18:20:19 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-char	*ft_split(char *line, char *rest)
+void	ft_fail(char **line)
+{
+	free(*line);
+	*line = NULL;
+}
+
+// char	*ft_split_line(char *line, char *rest)
+// {
+// 	size_t	l_len;
+// 	char	*split;
+// 	size_t	t_len;
+
+// 	l_len = ft_len_2_delim(line, '\n');
+// 	t_len = ft_len_2_delim(line, 0);
+// 	split = malloc(l_len + 1 + 1);
+// 	if (!split)
+// 		return (ft_fail(line), NULL);
+// 	ft_strlcpy(split, line, l_len + 1 + 1);
+// 	if (t_len > l_len + 1)
+// 		ft_strlcpy(rest, (line + l_len + 1), t_len - l_len);
+// 	else
+// 		*rest = '\0';
+// 	ft_fail(line);
+// 	return (split);
+// }
+
+char	*ft_split_line(char *line, char *rest)
 {
 	size_t	l_len;
 	char	*split;
@@ -20,23 +46,23 @@ char	*ft_split(char *line, char *rest)
 	size_t	i;
 	size_t	j;
 
-	j = 0;
 	i = 0;
 	t_len = 0;
 	l_len = ft_len_2_delim(line, '\n');
-	split = malloc(l_len + 1 + 1);
+	split = malloc(l_len + 1);
 	if (!split)
-		return (free(line), NULL);
-	while (i <= l_len)
+		return (ft_fail(&line), NULL);
+	while (i < l_len)
 		split[i++] = line[t_len++];
 	split[i] = '\0';
 	t_len = ft_len_2_delim(line, 0);
-	if (t_len > l_len + 1)
-		while (i <= t_len)
+	j = 0;
+	if (t_len > l_len && line[i])
+		while (i <= t_len && j < BUFFER_SIZE)
 			rest[j++] = line[i++];
 	else
 		*rest = '\0';
-	free(line);
+	ft_fail(&line);
 	return (split);
 }
 
@@ -55,7 +81,6 @@ char	*ft_strjoin(char *line, char *rest)
 	joined = malloc(len + 1);
 	if (!joined)
 	{
-		*rest = '\0';
 		return (NULL);
 	}
 	while (i < s1_len)
@@ -78,7 +103,7 @@ char	*ft_append_buffer(char *rest, int fd, char *line)
 		if (rv < 0)
 		{
 			*rest = '\0';
-			return (free(line), NULL);
+			return (ft_fail(&line), NULL);
 		}
 		if (rv == 0)
 		{
@@ -88,8 +113,8 @@ char	*ft_append_buffer(char *rest, int fd, char *line)
 		rest[rv] = '\0';
 		tmp = ft_strjoin(line, rest);
 		if (!tmp)
-			return (free(line), NULL);
-		free(line);
+			return (ft_fail(&line), NULL);
+		ft_fail(&line);
 		line = tmp;
 	}
 	return (line);
@@ -104,23 +129,55 @@ char	*get_next_line(int fd)
 		return (NULL);
 	line = ft_strdup(rest);
 	if (!line)
-	{
 		return (NULL);
-	}
 	line = ft_append_buffer(rest, fd, line);
-	if (!line || !*line)
+	if (!line)
+		return ((*rest = '\0'), NULL);
+	if (!*line)
 	{
-		*rest = '\0';
-		return (free(line), NULL);
+		(*rest = '\0');
+		return (ft_fail(&line), NULL);
 	}
-	line = ft_split(line, rest);
+	line = ft_split_line(line, rest);
 	if (!line || !*line)
 	{
 		*rest = '\0';
-		return (free(line), NULL);
+		return (ft_fail(&line), NULL);
 	}
 	return (line);
 }
+
+// char	*ft_split_line(char *line, char *rest)
+// {
+// 	size_t	l_len;
+// 	char	*split;
+// 	size_t	t_len;
+// 	// size_t	i;
+// 	// size_t	j;
+
+// 	// i = 0;
+// 	t_len = 0;
+// 	l_len = ft_len_2_delim(line, '\n');
+// 	split = malloc(l_len + 1 + 1);
+// 	if (!split)
+// 		return (ft_fail(line), NULL);
+// 	// while (i <= l_len)
+// 	// 	split[i++] = line[t_len++];
+// 	ft_strlcpy(split, line, l_len + 2);
+// 	// split[i] = '\0';
+// 	t_len = ft_len_2_delim(line, 0);
+// 	// j = 0;
+// 	if (t_len > l_len + 1)
+// 	{
+// 		// while (i <= t_len && j < BUFFER_SIZE)
+// 		// 	rest[j++] = line[i++];
+// 		ft_strlcpy(rest, (line + l_len + 1), t_len - l_len);
+// 	}
+// 	else
+// 		*rest = '\0';
+// 	ft_fail(line);
+// 	return (split);
+// }
 
 // #include <stdio.h>
 // #include <fcntl.h>
@@ -156,4 +213,29 @@ char	*get_next_line(int fd)
 //         // if (fd > 2)
 //         close(fd);
 //         return (0);
+// }
+
+// #include <stdio.h>
+// #include <fcntl.h>
+
+// int main()
+// {
+// 	char *str;
+// 	int fd;
+
+// 	fd = open("1char.txt", O_RDONLY);
+// 	if(fd < 0)
+// 		return 1;
+// 	str = get_next_line(fd);
+// 	write(1, str, ft_len_2_delim(str, 0));
+// 	free(str);
+// 	str = get_next_line(fd);
+// 	// if(str)
+// 	// {
+// 		printf("%s", str);
+// 		// free(str);
+// 	// }
+
+// 	close(fd);
+// 	return (0);
 // }

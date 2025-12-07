@@ -6,7 +6,7 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:22:20 by ameine            #+#    #+#             */
-/*   Updated: 2025/12/06 19:51:25 by ameine           ###   ########.fr       */
+/*   Updated: 2025/12/07 18:07:48 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,15 +20,14 @@
 #  define BUFFER_SIZE 10
 # endif
 
-char	*ft_split(char *line, char *rest);
-// char	**ft_splt(char *expand_BUFF);
+char	*ft_split_line(char *line, char *rest);
 char	*get_next_line(int fd);
 char	*ft_strdup(char *str);
 char	*ft_strjoin(char *s1, char *s2);
 size_t	ft_len_2_delim(char *s, char c);
 char	*ft_append_buffer(char *rest, int fd, char *line);
 int		ft_strchr(char *str, char c);
-void	ft_strlcpy(char *dest, char const *src, size_t len);
-// void	*ft_fail(char *expand_BUFF, char *rest);
+void	ft_fail(char **line);
+void	ft_strlcpy(char *dest, char *src, size_t dest_len);
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:22:20 by ameine            #+#    #+#             */
-/*   Updated: 2025/12/07 18:56:26 by ameine           ###   ########.fr       */
+/*   Updated: 2025/12/08 09:04:39 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,10 @@
 #  define BUFFER_SIZE 10
 # endif
 
+# ifndef FD_MAX
+#  define FD_MAX 1024
+# endif
+
 void	ft_fail(char **line);
 char	*ft_split_line(char *line, char *rest);
 char	*ft_strjoin(char *s1, char *s2);
@@ -28,5 +32,6 @@ char	*get_next_line(int fd);
 char	*ft_strdup(char *str);
 size_t	ft_len_2_delim(char *s, char c);
 int		ft_strchr(char *str, char c);
+void	ft_free(char **rest);
 
 #endif

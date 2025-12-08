@@ -1,16 +1,25 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   get_next_line_utils.c                              :+:      :+:    :+:   */
+/*   get_next_line_utils_bonus.c                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:37:15 by ameine            #+#    #+#             */
-/*   Updated: 2025/12/07 18:22:24 by ameine           ###   ########.fr       */
+/*   Updated: 2025/12/08 12:06:05 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "get_next_line.h"
+#include "get_next_line_bonus.h"
+
+void	ft_fail(char **line)
+{
+	if (line && *line)
+	{
+		free(*line);
+		*line = NULL;
+	}
+}
 
 char	*ft_strdup(char *str)
 {

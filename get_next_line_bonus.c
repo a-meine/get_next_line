@@ -6,17 +6,11 @@
 /*   By: ameine <ameine@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/06 22:21:04 by ameine            #+#    #+#             */
-/*   Updated: 2025/12/07 18:55:23 by ameine           ###   ########.fr       */
+/*   Updated: 2025/12/08 12:15:15 by ameine           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line_bonus.h"
-
-void	ft_fail(char **line)
-{
-	free(*line);
-	*line = NULL;
-}
 
 char	*ft_split_line(char *line, char *rest)
 {
@@ -100,29 +94,91 @@ char	*ft_append_buffer(char *rest, int fd, char *line)
 	return (line);
 }
 
+void	ft_free(char **rest)
+{
+	int	i;
+
+	i = 0;
+	while (i < FD_MAX)
+	{
+		if (rest[i])
+			ft_fail(&rest[i]);
+		i++;
+	}
+}
+
 char	*get_next_line(int fd)
 {
-	static char	rest[1024][BUFFER_SIZE + 1];
+	static char	*rest[FD_MAX];
 	char		*line;
 
-	if (fd < 0 || BUFFER_SIZE <= 0)
+	if (fd < 0 || fd >= FD_MAX || BUFFER_SIZE <= 0)
 		return (NULL);
+	if (!rest[fd])
+	{
+		rest[fd] = malloc(BUFFER_SIZE + 1);
+		if (!rest[fd])
+			return (NULL);
+		rest[fd][0] = '\0';
+	}
 	line = ft_strdup(rest[fd]);
 	if (!line)
-		return (NULL);
+		return (ft_fail(&rest[fd]), NULL);
 	line = ft_append_buffer(rest[fd], fd, line);
 	if (!line)
-		return ((*rest[fd] = '\0'), NULL);
+		return (NULL);
 	if (!*line)
-	{
-		(*rest[fd] = '\0');
-		return (ft_fail(&line), NULL);
-	}
+		return (ft_fail(&line), ft_fail(&rest[fd]), NULL);
 	line = ft_split_line(line, rest[fd]);
 	if (!line || !*line)
-	{
-		*rest[fd] = '\0';
-		return (ft_fail(&line), NULL);
-	}
+		return (ft_fail(&line), ft_fail(&rest[fd]), NULL);
 	return (line);
 }
+
+// #include <time.h>
+
+// int main(void)
+// {
+//     // Open multiple test files
+//     const char *files[] = {
+//         "get_next_line_bonus.c",
+//         "example_file.txt",
+//         "get_next_line.c"
+//     };
+// 	// srand((unsigned int)time(NULL));
+//     const int num_files = sizeof(files) / sizeof(files[0]);
+//     int fds[num_files];
+
+//     for (int i = 0; i < num_files; i++)
+//     {
+//         fds[i] = open(files[i], O_RDONLY);
+//     }
+
+//     // Read lines from all files in round-robin fashion
+//     int finished = 0;
+//     char *line = NULL;
+
+//     while (finished < num_files)
+//     {
+//         finished = 0;
+//         for (int i = 0; i < num_files; i++)
+//         {
+// 			line = get_next_line(fds[i]);
+//             if (line)
+//             {
+//                 printf("[FD %d] %s", fds[i], line);
+//                 free_line(&line);
+//             }
+//             else
+//             {
+//                 finished++;
+//             }
+//         }
+//     }
+
+//     // Close all files
+//     for (int i = 0; i < num_files; i++)
+//         close(fds[i]);
+
+//     return 0;
+// }
